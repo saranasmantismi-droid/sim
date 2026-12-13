@@ -1,1 +1,991 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>SIM SARPRAS — SMAN 3 Kota Sukabumi</title>
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Stylesheet Utama -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+
+  <!-- Container Notifikasi Toast -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       1. LAYAR LOGIN (AUTENTIKASI SERVER-SIDE)
+       ===================================================================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-800 via-teal-700 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Header Login -->
+      <div class="bg-teal-700 text-white px-6 py-6 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white/15 flex items-center justify-center text-2xl font-bold shadow-inner">
+          🏫
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">SIM SARPRAS</h1>
+        <p class="text-teal-100 text-sm mt-0.5">SMAN 3 Kota Sukabumi</p>
+        <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-900/40 text-xs text-teal-100">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="login-directory-status">Menghubungkan ke server...</span>
+        </div>
+      </div>
+
+      <!-- Form Login -->
+      <form id="login-form" class="p-6 space-y-4">
+        <div>
+          <label for="login-role-select" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Masuk Sebagai
+          </label>
+          <select id="login-role-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="PETUGAS">Petugas Kebersihan / Lapangan</option>
+            <option value="STAFF_SARPRAS">Staff Sarpras</option>
+            <option value="WAKA_SARANA">Waka Sarana & Prasarana</option>
+          </select>
+        </div>
+
+        <div id="login-staff-wrapper">
+          <label for="login-staff-select" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Nama Petugas
+          </label>
+          <select id="login-staff-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            <option value="">Memuat daftar petugas...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="login-pin-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            PIN / Kata Sandi
+          </label>
+          <div class="relative">
+            <input
+              id="login-pin-input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Masukkan PIN Anda"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-3 pr-12 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              required
+            />
+            <button
+              type="button"
+              id="toggle-pin-visibility"
+              aria-label="Tampilkan atau sembunyikan PIN"
+              class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+            >
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <!-- Pesan Error Login -->
+        <div id="login-error-msg" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm font-medium text-rose-700"></div>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="touch-btn w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 shadow-md"
+        >
+          Masuk
+        </button>
+
+        <p class="text-center text-xs text-slate-500 pt-1">
+          Hubungi Waka atau Staff Sarpras jika lupa PIN akun Anda.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. KERANGKA APLIKASI UTAMA (SETELAH LOGIN)
+       ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Header Atas Sticky -->
+    <header id="main-app-header" class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+        <!-- Kiri: Tombol Menu HP (Admin) + Identitas -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button
+            id="btn-open-drawer"
+            type="button"
+            aria-label="Buka menu navigasi"
+            class="hidden lg:hidden touch-btn w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100"
+          >
+            ☰
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-teal-800 text-base sm:text-lg truncate">SIM SARPRAS</span>
+              <span id="header-role-badge" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                -
+              </span>
+            </div>
+            <p id="header-user-name" class="text-xs text-slate-500 truncate">Memuat profil...</p>
+          </div>
+        </div>
+
+        <!-- Tengah: Navigasi Desktop Khusus Admin -->
+        <nav id="desktop-admin-nav" class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-admin-tab="recap" class="nav-tab-btn active px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+            📊 Rekapan
+          </button>
+          <button type="button" data-admin-tab="map" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+            🗺️ Denah & Ruang
+          </button>
+          <button type="button" data-admin-tab="ops" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+            📋 Persetujuan & Kendala
+          </button>
+          <button type="button" data-admin-tab="assets" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+            📦 Gudang & Perawatan
+          </button>
+          <button type="button" data-admin-tab="settings" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">
+            ⚙️ Pengaturan
+          </button>
+        </nav>
+
+        <!-- Kanan: Status Cloud + Refresh + Keluar -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-slate-100 text-slate-600 border-slate-200">
+            ☁️ Siap
+          </span>
+          <button
+            id="btn-refresh-cloud"
+            type="button"
+            title="Muat ulang data dari server"
+            class="touch-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+          >
+            🔄 <span class="hidden sm:inline">Segarkan</span>
+          </button>
+          <button
+            id="btn-open-pin-modal"
+            type="button"
+            title="Ubah PIN"
+            class="hidden sm:inline-flex touch-btn px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold"
+          >
+            🔑 PIN
+          </button>
+          <button
+            id="btn-logout"
+            type="button"
+            class="touch-btn px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Drawer Navigasi Khusus Admin di Layar HP -->
+    <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop no-print"></div>
+    <aside id="mobile-drawer-panel" class="mobile-drawer-panel no-print" aria-label="Menu Admin Mobile">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-teal-700 text-white">
+        <div>
+          <p class="font-bold text-base">Menu Pengelola</p>
+          <p id="drawer-user-info" class="text-xs text-teal-100">-</p>
+        </div>
+        <button id="btn-close-drawer" type="button" class="w-9 h-9 rounded-lg bg-white/15 text-white font-bold">✕</button>
+      </div>
+      <div class="p-3 space-y-1.5 flex-1 overflow-y-auto">
+        <button type="button" data-admin-tab="recap" class="drawer-tab-btn w-full text-left px-3.5 py-3 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-100">
+          📊 Dashboard & Rekapan
+        </button>
+        <button type="button" data-admin-tab="map" class="drawer-tab-btn w-full text-left px-3.5 py-3 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-100">
+          🗺️ Denah & Daftar Ruangan
+        </button>
+        <button type="button" data-admin-tab="ops" class="drawer-tab-btn w-full text-left px-3.5 py-3 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-100">
+          📋 Persetujuan & Kendala
+        </button>
+        <button type="button" data-admin-tab="assets" class="drawer-tab-btn w-full text-left px-3.5 py-3 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-100">
+          📦 Gudang & Perawatan
+        </button>
+        <button type="button" data-admin-tab="settings" class="drawer-tab-btn w-full text-left px-3.5 py-3 rounded-xl font-semibold text-sm text-slate-700 hover:bg-slate-100">
+          ⚙️ Pengaturan & Staf
+        </button>
+      </div>
+      <div class="p-3 border-t border-slate-200 space-y-2">
+        <button id="drawer-btn-pin" type="button" class="touch-btn w-full rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">
+          🔑 Ubah PIN Saya
+        </button>
+        <button id="drawer-btn-logout" type="button" class="touch-btn w-full rounded-xl bg-rose-600 text-white text-sm font-bold">
+          Keluar Aplikasi
+        </button>
+      </div>
+    </aside>
+
+    <!-- Banner Pengumuman Global (muncul otomatis jika ada pengumuman aktif) -->
+    <div id="global-announcement-banner" class="hidden no-print bg-amber-50 border-b border-amber-200">
+      <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-start justify-between gap-3 text-sm text-amber-900">
+        <div class="flex items-start gap-2">
+          <span class="text-base">📢</span>
+          <div id="global-announcement-text"></div>
+        </div>
+        <button id="btn-dismiss-announcement" type="button" class="text-amber-700 font-bold text-xs px-2 py-1">Tutup</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         3. TAMPILAN KHUSUS HP PETUGAS (ROLE: PETUGAS)
+         =================================================================== -->
+    <main id="view-officer" class="hidden flex-1 max-w-xl w-full mx-auto px-3.5 pt-4 has-bottom-nav">
+
+      <!-- Tab 1 Petugas: Beranda & Presensi GPS -->
+      <section id="officer-tab-home" class="officer-section space-y-4">
+        <div class="bg-gradient-to-br from-teal-700 to-teal-900 text-white rounded-2xl p-5 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-teal-100 text-xs font-medium" id="officer-today-date">-</p>
+              <h2 class="text-xl font-extrabold mt-0.5" id="officer-greeting">Halo, Petugas</h2>
+              <p class="text-teal-100 text-xs mt-1" id="officer-shift-label">Shift: -</p>
+            </div>
+            <div class="text-right">
+              <div id="officer-live-clock" class="text-lg font-mono font-bold">--:--</div>
+              <span class="text-[11px] text-teal-200">WIB</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <div class="bg-white/10 rounded-xl p-3">
+              <p class="text-[11px] text-teal-100">Absen Masuk</p>
+              <p id="officer-checkin-status" class="text-sm font-bold mt-0.5">Belum absen</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <p class="text-[11px] text-teal-100">Absen Pulang</p>
+              <p id="officer-checkout-status" class="text-sm font-bold mt-0.5">Belum absen</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu Presensi Satu Tombol + GPS -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-800">Presensi Kehadiran GPS</h3>
+            <span id="officer-gps-badge" class="status-pill status-pill-neutral">📍 GPS belum dicek</span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Pastikan izin lokasi (GPS) aktif. Foto selfie akan otomatis dikompresi ringan dan diberi stempel waktu.
+          </p>
+
+          <div class="space-y-2.5">
+            <label class="block">
+              <span class="block text-xs font-semibold text-slate-600 mb-1">Ambil Foto Kehadiran</span>
+              <input
+                id="officer-attendance-photo"
+                type="file"
+                accept="image/*"
+                capture="user"
+                class="block w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100"
+              />
+            </label>
+            <div id="officer-attendance-preview" class="hidden"></div>
+            <button
+              id="btn-officer-attendance"
+              type="button"
+              class="touch-btn w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold py-3.5 shadow"
+            >
+              📸 Kirim Presensi Masuk
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan Progres Tugas Hari Ini -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-slate-800 text-sm">Progres Kebersihan Hari Ini</h3>
+            <span id="officer-progress-text" class="text-xs font-bold text-teal-700">0 / 0 Ruang</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="officer-progress-bar" class="h-full bg-teal-600 rounded-full transition-all" style="width: 0%"></div>
+          </div>
+          <div id="officer-today-summary" class="mt-3 space-y-2 text-xs text-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2 Petugas: Daftar Ruangan & Lapor Bersih -->
+      <section id="officer-tab-tasks" class="officer-section hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800">Daftar Ruangan</h2>
+            <select id="officer-area-filter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold bg-white">
+              <option value="MINE">Tugas Saya</option>
+              <option value="ALL">Semua Ruang</option>
+            </select>
+          </div>
+          <input
+            id="officer-area-search"
+            type="text"
+            placeholder="Cari nama ruangan..."
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+          />
+        </div>
+        <div id="officer-area-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Tab 3 Petugas: Lapor Kendala / Kerusakan -->
+      <section id="officer-tab-report" class="officer-section hidden space-y-4">
+        <form id="officer-issue-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-800">Laporkan Kerusakan / Kendala</h2>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Lokasi Ruangan</label>
+            <select id="issue-area-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white" required></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+              <select id="issue-category-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="LISTRIK">Listrik / Lampu</option>
+                <option value="AIR_SANITASI">Air / Toilet</option>
+                <option value="MEUBEL">Meja / Kursi / Pintu</option>
+                <option value="KEBERSIHAN">Kebersihan Berat</option>
+                <option value="LAINNYA">Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Prioritas</label>
+              <select id="issue-priority-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+                <option value="NORMAL">Normal</option>
+                <option value="TINGGI">Segera / Mendesak</option>
+                <option value="RENDAH">Rendah</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Kerusakan</label>
+            <textarea id="issue-desc-input" rows="3" placeholder="Jelaskan kondisi yang ditemukan..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Bukti (Opsional)</label>
+            <input id="issue-photo-input" type="file" accept="image/*" capture="environment" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:font-bold file:bg-rose-50 file:text-rose-700" />
+          </div>
+          <button type="submit" class="touch-btn w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold py-3">
+            🚨 Kirim Laporan Kendala
+          </button>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">Riwayat Laporan Anda</h3>
+          <div id="officer-issue-history" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4 Petugas: Izin, Minta Barang Gudang & PIN -->
+      <section id="officer-tab-requests" class="officer-section hidden space-y-4">
+        <!-- Form Izin -->
+        <form id="officer-leave-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-800">Ajukan Izin / Sakit</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis</label>
+              <select id="leave-type-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="IZIN">Izin</option>
+                <option value="SAKIT">Sakit</option>
+                <option value="CUTI">Cuti</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai</label>
+              <input id="leave-start-input" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Selesai</label>
+            <input id="leave-end-input" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alasan</label>
+            <textarea id="leave-reason-input" rows="2" placeholder="Tuliskan alasan singkat..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required></textarea>
+          </div>
+          <button type="submit" class="touch-btn w-full rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5">
+            📝 Kirim Pengajuan Izin
+          </button>
+        </form>
+
+        <!-- Form Minta Barang Kebersihan -->
+        <form id="officer-supply-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-800">Minta Perlengkapan Gudang</h2>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Barang</label>
+            <select id="supply-item-select" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white" required></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah</label>
+              <input id="supply-qty-input" type="number" min="1" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan</label>
+              <input id="supply-unit-input" type="text" placeholder="Botol / Pcs" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keperluan</label>
+            <input id="supply-reason-input" type="text" placeholder="Contoh: Stok ruang toilet lt. 1 habis" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+          </div>
+          <button type="submit" class="touch-btn w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5">
+            🧴 Ajukan Permintaan Barang
+          </button>
+        </form>
+
+        <!-- Riwayat Pengajuan + Tombol Ganti PIN -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <h3 class="font-bold text-slate-800 text-sm">Status Pengajuan Anda</h3>
+          <div id="officer-requests-history" class="space-y-2"></div>
+          <div class="pt-2 border-t border-slate-100">
+            <button id="officer-btn-change-pin" type="button" class="touch-btn w-full rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">
+              🔑 Ubah PIN Akun Saya
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Navigation Bar Petugas -->
+      <nav class="officer-bottom-nav no-print grid grid-cols-4" aria-label="Navigasi Petugas">
+        <button type="button" data-officer-tab="home" class="officer-bottom-btn active">
+          <span class="text-lg">🏠</span>
+          <span>Beranda</span>
+        </button>
+        <button type="button" data-officer-tab="tasks" class="officer-bottom-btn">
+          <span class="text-lg">🧹</span>
+          <span>Tugas</span>
+        </button>
+        <button type="button" data-officer-tab="report" class="officer-bottom-btn">
+          <span class="text-lg">🛠️</span>
+          <span>Kendala</span>
+        </button>
+        <button type="button" data-officer-tab="requests" class="officer-bottom-btn">
+          <span class="text-lg">📄</span>
+          <span>Pengajuan</span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- ===================================================================
+         4. TAMPILAN ADMIN (WAKA SARANA & STAFF SARPRAS)
+         =================================================================== -->
+    <main id="view-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
+
+      <!-- TAB ADMIN 1: DASHBOARD & REKAPAN -->
+      <section id="admin-tab-recap" class="admin-section space-y-5">
+        <!-- Filter Tanggal & Tombol Cetak -->
+        <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div class="grid grid-cols-2 sm:flex sm:items-end gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Dari Tanggal</label>
+              <input id="recap-start-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Sampai Tanggal</label>
+              <input id="recap-end-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <button id="btn-apply-recap-filter" type="button" class="col-span-2 sm:col-span-1 touch-btn px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold">
+              Tampilkan
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-add-badal" type="button" class="touch-btn px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-bold">
+              🔁 Catat Badal
+            </button>
+            <button id="btn-print-recap" type="button" class="touch-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+              🖨️ Cetak PDF / Berita Acara
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu KPI Utama (4 Kartu Bersih Tanpa Duplikasi) -->
+        <div id="admin-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Kehadiran Hari Ini</p>
+            <p id="kpi-attendance" class="text-2xl font-extrabold text-teal-700 mt-1">0 / 0</p>
+            <p id="kpi-attendance-sub" class="text-xs text-slate-500 mt-1">Petugas aktif</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Ruang Sudah Bersih</p>
+            <p id="kpi-cleaning" class="text-2xl font-extrabold text-emerald-600 mt-1">0 / 0</p>
+            <p id="kpi-cleaning-sub" class="text-xs text-slate-500 mt-1">Hari ini</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Kendala Terbuka</p>
+            <p id="kpi-issues" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+            <p id="kpi-issues-sub" class="text-xs text-slate-500 mt-1">Perlu tindak lanjut</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Menunggu ACC</p>
+            <p id="kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p id="kpi-pending-sub" class="text-xs text-slate-500 mt-1">Izin, barang & pinjam</p>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap Kinerja Petugas -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-bold text-slate-800">Rekap Kinerja & Kehadiran Petugas</h2>
+            <span id="recap-period-badge" class="text-xs font-semibold text-slate-500">-</span>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Nama Petugas</th>
+                  <th>Shift</th>
+                  <th>Hadir</th>
+                  <th>Lapor Bersih</th>
+                  <th>Izin / Badal</th>
+                  <th>Status Terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="recap-staff-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Log Presensi & Log Kebersihan Terbaru -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800 text-sm">
+              Riwayat Presensi GPS
+            </div>
+            <div class="p-3 sm:p-0 overflow-x-auto max-h-[420px]">
+              <table class="responsive-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Petugas</th>
+                    <th>Tipe</th>
+                    <th>Jarak GPS</th>
+                    <th>Foto</th>
+                  </tr>
+                </thead>
+                <tbody id="recap-attendance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800 text-sm">
+              Log Laporan Kebersihan
+            </div>
+            <div class="p-3 sm:p-0 overflow-x-auto max-h-[420px]">
+              <table class="responsive-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Ruangan</th>
+                    <th>Petugas</th>
+                    <th>Status</th>
+                    <th>Foto</th>
+                  </tr>
+                </thead>
+                <tbody id="recap-cleaning-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 2: DENAH VISUAL & DAFTAR RUANGAN -->
+      <section id="admin-tab-map" class="admin-section hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Tombol Switch Mode Denah vs Daftar (Ramah HP) -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button id="btn-mode-list" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white shadow-sm text-teal-800">
+                📑 Daftar Ruangan
+              </button>
+              <button id="btn-mode-canvas" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">
+                🗺️ Denah Visual
+              </button>
+            </div>
+            <input
+              id="map-search-input"
+              type="text"
+              placeholder="Cari ruangan / petugas..."
+              class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm w-48 sm:w-56"
+            />
+            <select id="map-floor-filter" class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm bg-white">
+              <option value="ALL">Semua Lantai</option>
+              <option value="1">Lantai 1</option>
+              <option value="2">Lantai 2</option>
+              <option value="LUAR">Area Luar</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="map-zoom-controls" class="hidden items-center gap-1">
+              <button id="btn-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">−</button>
+              <span id="map-zoom-label" class="text-xs font-semibold text-slate-600 w-10 text-center">100%</span>
+              <button id="btn-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold">+</button>
+            </div>
+            <button id="btn-add-area" type="button" class="touch-btn px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">
+              + Tambah Ruang
+            </button>
+          </div>
+        </div>
+
+        <!-- Legenda Warna Status -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600 px-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Sudah Bersih Hari Ini</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span> Belum Dilaporkan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Ada Kendala Terbuka</span>
+          <span class="text-slate-400">• Klik ruangan untuk detail & aksi cepat</span>
+        </div>
+
+        <!-- Mode Daftar Ruangan (Default di HP, super cepat) -->
+        <div id="map-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <!-- Mode Denah Visual -->
+        <div id="map-canvas-wrapper" class="hidden map-viewport">
+          <div id="map-canvas" class="map-canvas"></div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 3: PERSETUJUAN (IZIN, BARANG, PEMINJAMAN) & KENDALA -->
+      <section id="admin-tab-ops" class="admin-section hidden space-y-5">
+        <!-- Kendala / Laporan Kerusakan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800">Daftar Kendala & Kerusakan</h2>
+            <select id="ops-issue-filter" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold bg-white">
+              <option value="OPEN_ONLY">Belum Selesai</option>
+              <option value="ALL">Semua Status</option>
+            </select>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Ruangan</th>
+                  <th>Pelapor & Keluhan</th>
+                  <th>Prioritas</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ops-issues-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pengajuan Izin Petugas -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">
+            Pengajuan Izin / Sakit Petugas
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Petugas</th>
+                  <th>Jenis & Tanggal</th>
+                  <th>Alasan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ops-leaves-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Permintaan Perlengkapan Gudang -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">
+            Permintaan Barang Kebersihan
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Petugas</th>
+                  <th>Barang & Jumlah</th>
+                  <th>Keperluan</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ops-supply-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Peminjaman Sarana -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-bold text-slate-800">Peminjaman Sarana / Aset</h2>
+            <button id="btn-add-loan" type="button" class="touch-btn px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+              + Catat Pinjam
+            </button>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Peminjam</th>
+                  <th>Barang / Ruang</th>
+                  <th>Jadwal</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ops-loans-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 4: GUDANG & PERAWATAN BERKALA -->
+      <section id="admin-tab-assets" class="admin-section hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800">Stok Gudang Perlengkapan</h2>
+            <button id="btn-add-warehouse" type="button" class="touch-btn px-3.5 py-1.5 rounded-xl bg-teal-700 text-white text-xs font-bold">
+              + Tambah Barang
+            </button>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Nama Barang</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Batas Min</th>
+                  <th>Lokasi</th>
+                  <th>Aksi Stok</th>
+                </tr>
+              </thead>
+              <tbody id="assets-warehouse-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800">Jadwal Perawatan Berkala</h2>
+            <button id="btn-add-maintenance" type="button" class="touch-btn px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">
+              + Tambah Jadwal
+            </button>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Ruangan</th>
+                  <th>Perangkat / Aset</th>
+                  <th>Servis Terakhir</th>
+                  <th>Jadwal Berikutnya</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="assets-maintenance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB ADMIN 5: PENGATURAN, STAF, PENGUMUMAN & ISI DATA AWAL -->
+      <section id="admin-tab-settings" class="admin-section hidden space-y-5">
+        <!-- Manajemen Staf & Link Cepat Petugas -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-slate-800">Data Petugas & Akun Login</h2>
+              <p class="text-xs text-slate-500">Salin link khusus petugas agar mereka tidak salah memilih nama saat login.</p>
+            </div>
+            <button id="btn-add-staff" type="button" class="touch-btn px-3.5 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">
+              + Tambah Petugas
+            </button>
+          </div>
+          <div class="p-3 sm:p-0 overflow-x-auto">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Nama Petugas</th>
+                  <th>Shift</th>
+                  <th>No. HP</th>
+                  <th>Status</th>
+                  <th>Aksi & Link HP</th>
+                </tr>
+              </thead>
+              <tbody id="settings-staff-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pengumuman & Konfigurasi Sekolah -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form id="settings-announcement-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-800">Buat Pengumuman untuk Semua Petugas</h3>
+            <input id="ann-title-input" type="text" placeholder="Judul pengumuman" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            <textarea id="ann-message-input" rows="3" placeholder="Isi pesan pengumuman..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required></textarea>
+            <button type="submit" class="touch-btn w-full rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 text-sm">
+              📢 Terbitkan Pengumuman
+            </button>
+          </form>
+
+          <form id="settings-config-form" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-800">Pengaturan GPS & Jam Kerja (Khusus Waka)</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Latitude Sekolah</label>
+                <input id="cfg-lat-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Longitude Sekolah</label>
+                <input id="cfg-lng-input" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Radius (m)</label>
+                <input id="cfg-radius-input" type="number" min="50" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Masuk</label>
+                <input id="cfg-start-input" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Pulang</label>
+                <input id="cfg-end-input" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="touch-btn w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 text-sm">
+              💾 Simpan Pengaturan
+            </button>
+          </form>
+        </div>
+
+        <!-- Kotak Isi Data Awal (Khusus Waka saat Spreadsheet masih kosong) -->
+        <div id="waka-seed-box" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-blue-900 text-sm">Isi Data Master Awal SMAN 3 Kota Sukabumi</h3>
+            <p class="text-xs text-blue-800 mt-0.5">
+              Gunakan tombol ini sekali saat Spreadsheet baru dibuat untuk mengisi daftar ruangan, petugas awal, dan contoh barang gudang.
+            </p>
+          </div>
+          <button id="btn-run-seed" type="button" class="touch-btn px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shrink-0">
+            🚀 Isi Data Awal ke Spreadsheet
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         5. AREA CETAK PDF / BERITA ACARA (HANYA MUNCUL SAAT PRINT)
+         =================================================================== -->
+    <section id="print-report-area" class="print-only p-4"></section>
+  </div>
+
+  <!-- =====================================================================
+       6. MODAL REUSABLE (SCROLLABLE & AMAN DI LAYAR HP)
+       ===================================================================== -->
+
+  <!-- Modal Dinamis Utama (Detail Ruang, Lapor Bersih, Edit Staf, Tambah Ruang, Badal, dll.) -->
+  <div id="modal-generic" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modal-generic-card" class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-generic-title" class="font-bold text-slate-800 text-base">Judul</h3>
+        <button id="modal-generic-close" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div id="modal-generic-body" class="modal-body"></div>
+      <div id="modal-generic-footer" class="modal-footer hidden"></div>
+    </div>
+  </div>
+
+  <!-- Modal Ganti PIN -->
+  <div id="modal-pin" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="font-bold text-slate-800 text-base">🔑 Ubah PIN Akun</h3>
+        <button type="button" data-close-modal="modal-pin" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="change-pin-form">
+        <div class="modal-body space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Lama</label>
+            <input id="pin-old-input" type="password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Baru (minimal 4 karakter)</label>
+            <input id="pin-new-input" type="password" minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ulangi PIN Baru</label>
+            <input id="pin-confirm-input" type="password" minlength="4" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="modal-pin" class="touch-btn px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="touch-btn px-4 py-2 rounded-xl bg-teal-700 text-white text-sm font-bold">Simpan PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Preview Foto Penuh -->
+  <div id="modal-photo" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="modal-photo-title" class="font-bold text-slate-800 text-sm truncate">Foto Dokumentasi</h3>
+        <button type="button" data-close-modal="modal-photo" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="modal-body bg-slate-950 flex items-center justify-center p-2">
+        <img id="modal-photo-img" src="" alt="Preview dokumentasi" class="max-h-[72vh] w-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7. PEMUATAN MODUL JAVASCRIPT SECARA TERSTRUKTUR
+       ===================================================================== -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seed-data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/mobile.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/recap.js"></script>
+
+  <!-- Pengaman Bootstrapping: memastikan layar login tetap aktif walau sebagian modul JS belum diunggah -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const pinInput = document.getElementById("login-pin-input");
+      const togglePinBtn = document.getElementById("toggle-pin-visibility");
+      if (pinInput && togglePinBtn) {
+        togglePinBtn.addEventListener("click", function () {
+          const isPwd = pinInput.type === "password";
+          pinInput.type = isPwd ? "text" : "password";
+          togglePinBtn.textContent = isPwd ? "Sembunyi" : "Lihat";
+        });
+      }
+
+      if (window.SarprasState && typeof window.SarprasState.init === "function") {
+        window.SarprasState.init();
+      } else if (window.SarprasAuth) {
+        // Mode uji awal sebelum js/state.js dibuat
+        const roleSelect = document.getElementById("login-role-select");
+        const loginForm = document.getElementById("login-form");
+        if (roleSelect) {
+          roleSelect.addEventListener("change", (e) => window.SarprasAuth.toggleStaffField(e.target.value));
+          window.SarprasAuth.toggleStaffField(roleSelect.value);
+        }
+        window.SarprasAuth.initLoginDirectory();
+        if (loginForm) {
+          loginForm.addEventListener("submit", (e) =>
+            window.SarprasAuth.handleLoginSubmit(e, (user) => {
+              alert("Login berhasil sebagai " + user.name + " (" + user.role + "). Lanjutkan membuat file js/state.js untuk masuk ke dashboard.");
+            })
+          );
+        }
+      }
+    });
+  </script>
+</body>
+</html>
