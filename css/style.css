@@ -1,1 +1,604 @@
+/* ==========================================================================
+   SIM SARPRAS SMAN 3 KOTA SUKABUMI — Stylesheet Utama (css/style.css)
+   ========================================================================== */
 
+:root {
+  --brand-primary: #0f766e;      /* Teal utama */
+  --brand-primary-dark: #115e59;
+  --brand-accent: #2563eb;       /* Biru aksen */
+  --surface-bg: #f1f5f9;
+  --card-bg: #ffffff;
+  --border-soft: #e2e8f0;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+
+  /* Warna status operasional */
+  --status-clean-bg: #dcfce7;
+  --status-clean-border: #16a34a;
+  --status-clean-text: #166534;
+
+  --status-warn-bg: #fef3c7;
+  --status-warn-border: #d97706;
+  --status-warn-text: #92400e;
+
+  --status-issue-bg: #fee2e2;
+  --status-issue-border: #dc2626;
+  --status-issue-text: #991b1b;
+}
+
+/* ==========================================================================
+   1. DASAR & KENYAMANAN SENTUH (MOBILE-FIRST)
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--text-main);
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Ukuran sentuh minimal 44px agar ramah jari di layar HP */
+button,
+select,
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+input[type="time"],
+textarea {
+  font-size: 16px; /* Mencegah zoom otomatis di iPhone saat mengetik */
+}
+
+.touch-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.touch-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.touch-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Scrollbar halus untuk desktop */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* ==========================================================================
+   2. NAVIGASI ADMIN MOBILE (DRAWER) & BOTTOM BAR PETUGAS
+   ========================================================================== */
+
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.mobile-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-drawer-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(82vw, 310px);
+  background: #ffffff;
+  z-index: 70;
+  transform: translateX(-100%);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+}
+
+.mobile-drawer-panel.open {
+  transform: translateX(0);
+}
+
+/* Bottom bar khusus layar HP Petugas */
+.officer-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-soft);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.officer-bottom-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.officer-bottom-btn.active {
+  color: var(--brand-primary);
+}
+
+/* Beri ruang di bawah halaman petugas agar tidak tertutup bottom bar */
+.has-bottom-nav {
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tab navigasi aktif desktop */
+.nav-tab-btn.active {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
+}
+
+/* ==========================================================================
+   3. TABEL RESPONSIF (OTOMATIS JADI KARTU VERTIKAL DI HP)
+   ========================================================================== */
+
+.responsive-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.responsive-table thead th {
+  background-color: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.responsive-table tbody td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.responsive-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Di layar HP (< 768px), setiap baris tabel berubah menjadi kartu */
+@media (max-width: 767px) {
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-table tbody tr {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .responsive-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed #e2e8f0;
+    text-align: right;
+  }
+
+  .responsive-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 0.1rem;
+  }
+
+  .responsive-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-align: left;
+    flex-shrink: 0;
+    max-width: 44%;
+  }
+}
+
+/* ==========================================================================
+   4. DENAH SEKOLAH INTERAKTIF
+   ========================================================================== */
+
+.map-viewport {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  background-color: #f8fafc;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--border-soft);
+  border-radius: 1rem;
+  max-height: 74vh;
+}
+
+.map-canvas {
+  position: relative;
+  min-width: 1200px;
+  min-height: 820px;
+  transform-origin: top left;
+  transition: transform 0.15s ease;
+}
+
+.zone-box {
+  position: absolute;
+  border-radius: 0.65rem;
+  border: 2px solid #94a3b8;
+  background-color: #ffffff;
+  padding: 6px 8px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.zone-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
+  z-index: 15;
+}
+
+.zone-box.status-clean {
+  background-color: var(--status-clean-bg);
+  border-color: var(--status-clean-border);
+  color: var(--status-clean-text);
+}
+
+.zone-box.status-pending {
+  background-color: var(--status-warn-bg);
+  border-color: var(--status-warn-border);
+  color: var(--status-warn-text);
+}
+
+.zone-box.status-issue {
+  background-color: var(--status-issue-bg);
+  border-color: var(--status-issue-border);
+  color: var(--status-issue-text);
+}
+
+.zone-box.is-selected {
+  outline: 3px solid var(--brand-accent);
+  outline-offset: 2px;
+  z-index: 20;
+}
+
+/* ==========================================================================
+   5. MODAL SCROLLABLE (AMAN SAAT KEYBOARD HP MUNCUL)
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop 0.18s ease-out;
+}
+
+.modal-card-lg {
+  max-width: 48rem;
+}
+
+.modal-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+}
+
+.modal-footer {
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--border-soft);
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 1.15rem 1.15rem 0 0;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   6. BADGE STATUS, TOAST NOTIFIKASI & LOADING
+   ========================================================================== */
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pill-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-pill-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-pill-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-pill-neutral {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* Toast mengambang */
+#toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  #toast-container {
+    left: auto;
+    align-items: flex-end;
+    max-width: 380px;
+  }
+}
+
+.toast-item {
+  pointer-events: auto;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border-radius: 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: toastSlide 0.2s ease-out;
+}
+
+.toast-success { background: #0f766e; }
+.toast-error   { background: #dc2626; }
+.toast-warning { background: #d97706; }
+.toast-info    { background: #1e293b; }
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Preview foto dokumentasi */
+.photo-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-soft);
+  cursor: pointer;
+  background: #e2e8f0;
+}
+
+/* ==========================================================================
+   7. FORMAT CETAK & PDF (BERITA ACARA / REKAPAN)
+   ========================================================================== */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  .no-print,
+  header,
+  nav,
+  .officer-bottom-nav,
+  .mobile-drawer-panel,
+  .mobile-drawer-backdrop,
+  #toast-container,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Kembalikan tabel ke format penuh saat cetak walau dicetak dari HP */
+  .responsive-table thead {
+    display: table-header-group !important;
+  }
+
+  .responsive-table {
+    display: table !important;
+    width: 100% !important;
+    border: 1px solid #334155 !important;
+  }
+
+  .responsive-table tbody {
+    display: table-row-group !important;
+  }
+
+  .responsive-table tr {
+    display: table-row !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    page-break-inside: avoid;
+  }
+
+  .responsive-table th,
+  .responsive-table td {
+    display: table-cell !important;
+    border: 1px solid #94a3b8 !important;
+    padding: 6px 8px !important;
+    text-align: left !important;
+    color: #000000 !important;
+    font-size: 9.5pt !important;
+  }
+
+  .responsive-table tbody td::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  .avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
